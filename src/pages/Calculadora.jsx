@@ -417,7 +417,7 @@ export default function Calculadora() {
     }
 
     if (metodoActivo === "jacobi") {
-      exportarJacobi(resultado, nombreFuncion, formulario.matrizA, formulario.vectorB, formulario.x0);
+      exportarJacobi(resultado, nombreFuncion, formulario.matrizA, formulario.vectorB, formulario.x0, formulario.tolerancia);
       return;
     }
 
