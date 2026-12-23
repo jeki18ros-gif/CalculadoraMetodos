@@ -36,6 +36,7 @@ import { FormularioJacobi } from "../components/jacobi/FormularioJacobi";
 import { TablaJacobi } from "../components/jacobi/TablaJacobi";
 import { FormularioGaussSeidel } from "../components/gaussSeidel/FormularioGaussSeidel";
 import { TablaGaussSeidel } from "../components/gaussSeidel/TablaGaussSeidel";
+import { TablaFactorizacion, ResultadoFactorizacion } from "../components/factorizacion/TablaFactorizacion";
 import { FormularioTrapecio } from "../components/trapecio/FormularioTrapecio";
 import { TablaTrapecio } from "../components/trapecio/TablaTrapecio";
 import { FormularioSimpson13 } from "../components/simpson13/FormularioSimpson13";
@@ -75,6 +76,10 @@ import { calcularJacobi } from "../methods/jacobi/calcularJacobi";
 import { exportarJacobi } from "../methods/jacobi/exportarJacobi";
 import { calcularGaussSeidel } from "../methods/gaussSeidel/calcularGaussSeidel";
 import { exportarGaussSeidel } from "../methods/gaussSeidel/exportarGaussSeidel";
+import { calcularCrout } from "../methods/factorizacion/calcularCrout";
+import { calcularCholesky } from "../methods/factorizacion/calcularCholesky";
+import { calcularDoolittle } from "../methods/factorizacion/calcularDoolittle";
+import { exportarFactorizacion } from "../methods/factorizacion/exportarFactorizacion";
 import { calcularTrapecio } from "../methods/trapecio/calcularTrapecio";
 import { exportarTrapecio } from "../methods/trapecio/exportarTrapecio";
 import { calcularSimpson13 } from "../methods/simpson13/calcularSimpson13";
@@ -104,6 +109,9 @@ const METODOS = [
   { id: "gaussJordan", label: "Gauss-Jordan", description: "Matriz reducida" },
   { id: "jacobi", label: "Jacobi", description: "Iteración paralela" },
   { id: "gaussSeidel", label: "Gauss-Seidel", description: "Actualización inmediata" },
+  { id: "crout", label: "Crout", description: "Factorización LU con U unitaria" },
+  { id: "cholesky", label: "Cholesky", description: "Factorización LLᵀ para matrices simétricas" },
+  { id: "doolittle", label: "Doolittle", description: "Factorización LU con L unitaria" },
   { id: "trapecio", label: "Trapecio", description: "Integración numérica" },
   { id: "simpson13", label: "Simpson 1/3", description: "Regla parabólica" },
   { id: "simpson38", label: "Simpson 3/8", description: "Regla cúbica" },
@@ -148,10 +156,26 @@ const crearEstadoInicial = (metodoId) => {
     base.funcion = "x^2 - 2";
   }
 
-  if (metodoId === "gaussEliminacion" || metodoId === "gaussJordan" || metodoId === "jacobi" || metodoId === "gaussSeidel") {
+  if (metodoId === "jacobi") {
+    base.matrizA = "10 2 1; 1 5 1; 2 3 10";
+    base.vectorB = "7; -8; 6";
+    base.x0 = "0; 0; 0";
+  }
+
+  if (metodoId === "gaussEliminacion" || metodoId === "gaussJordan" || metodoId === "gaussSeidel") {
     base.matrizA = "4 1 -1; 2 5 1; 1 2 4";
     base.vectorB = "7; 8; 9";
     base.x0 = "0; 0; 0";
+  }
+
+  if (metodoId === "crout" || metodoId === "doolittle") {
+    base.matrizA = "1 2 -1; 2 1 -2; 3 -2 1";
+    base.vectorB = "6; 6; 6";
+  }
+
+  if (metodoId === "cholesky") {
+    base.matrizA = "5 3 1; 3 4 -2; 1 -2 6";
+    base.vectorB = "26; 7; 29";
   }
 
   if (metodoId === "trapecio" || metodoId === "simpson13" || metodoId === "simpson38") {
@@ -286,6 +310,21 @@ export default function Calculadora() {
         return;
       }
 
+      if (metodoActivo === "crout") {
+        setResultado(calcularCrout({ matrizA: formulario.matrizA, vectorB: formulario.vectorB, tolerancia: formulario.tolerancia }));
+        return;
+      }
+
+      if (metodoActivo === "cholesky") {
+        setResultado(calcularCholesky({ matrizA: formulario.matrizA, vectorB: formulario.vectorB, tolerancia: formulario.tolerancia }));
+        return;
+      }
+
+      if (metodoActivo === "doolittle") {
+        setResultado(calcularDoolittle({ matrizA: formulario.matrizA, vectorB: formulario.vectorB, tolerancia: formulario.tolerancia }));
+        return;
+      }
+
       if (metodoActivo === "trapecio") {
         setResultado(calcularTrapecio({ funcion: formulario.funcion, a: formulario.a, b: formulario.b, n: formulario.n, tolerancia: formulario.tolerancia }));
         return;
@@ -387,6 +426,11 @@ export default function Calculadora() {
       return;
     }
 
+    if (["crout", "cholesky", "doolittle"].includes(metodoActivo)) {
+      exportarFactorizacion(resultado, nombreFuncion, formulario.matrizA, formulario.vectorB);
+      return;
+    }
+
     if (metodoActivo === "trapecio") {
       exportarTrapecio(resultado, nombreFuncion, formulario.funcion, formulario.a, formulario.b, formulario.n);
       return;
@@ -441,6 +485,9 @@ export default function Calculadora() {
         {metodoActivo === "gaussJordan" && <FormularioGaussJordan formulario={formulario} actualizarCampo={actualizarCampo} />}
         {metodoActivo === "jacobi" && <FormularioJacobi formulario={formulario} actualizarCampo={actualizarCampo} />}
         {metodoActivo === "gaussSeidel" && <FormularioGaussSeidel formulario={formulario} actualizarCampo={actualizarCampo} />}
+        {["crout", "cholesky", "doolittle"].includes(metodoActivo) && (
+          <FormularioGaussEliminacion formulario={formulario} actualizarCampo={actualizarCampo} />
+        )}
         {metodoActivo === "trapecio" && <FormularioTrapecio formulario={formulario} actualizarCampo={actualizarCampo} />}
         {metodoActivo === "simpson13" && <FormularioSimpson13 formulario={formulario} actualizarCampo={actualizarCampo} />}
         {metodoActivo === "simpson38" && <FormularioSimpson38 formulario={formulario} actualizarCampo={actualizarCampo} />}
@@ -452,7 +499,7 @@ export default function Calculadora() {
         {metodoActivo === "heun" && <FormularioHeun formulario={formulario} actualizarCampo={actualizarCampo} />}
         {metodoActivo === "rk4" && <FormularioRK4 formulario={formulario} actualizarCampo={actualizarCampo} />}
 
-        {!["gaussEliminacion", "gaussJordan", "jacobi", "gaussSeidel", "lagrange", "diferenciasDivididas"].includes(metodoActivo) && (
+        {!["gaussEliminacion", "gaussJordan", "gaussSeidel", "lagrange", "diferenciasDivididas"].includes(metodoActivo) && (
           <div>
             <label className="mb-2 block text-sm font-semibold">Tolerancia</label>
             <input
@@ -494,6 +541,10 @@ export default function Calculadora() {
         return <TablaJacobi filas={resultado.filas} />;
       case "gaussSeidel":
         return <TablaGaussSeidel filas={resultado.filas} />;
+      case "crout":
+      case "cholesky":
+      case "doolittle":
+        return <TablaFactorizacion filas={resultado.filas} />;
       case "trapecio":
         return <TablaTrapecio filas={resultado.filas} />;
       case "simpson13":
@@ -601,6 +652,10 @@ export default function Calculadora() {
                   </p>
                 </div>
               </section>
+
+              {["crout", "cholesky", "doolittle"].includes(metodoActivo) && (
+                <ResultadoFactorizacion resultado={resultado} metodo={metodoActivo} />
+              )}
 
               <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-6">
