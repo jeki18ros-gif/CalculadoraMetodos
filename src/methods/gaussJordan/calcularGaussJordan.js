@@ -1,4 +1,4 @@
-import { parseMatrixFromText, parseVectorFromText } from "../common";
+import { parseMatrixFromText, parseVectorFromText } from "../common.js";
 
 export function calcularGaussJordan({ matrizA, vectorB, tolerancia = 1e-10 }) {
   const A = parseMatrixFromText(matrizA, "matriz A");
@@ -40,16 +40,25 @@ export function calcularGaussJordan({ matrizA, vectorB, tolerancia = 1e-10 }) {
       matriz[k][j] /= piv;
     }
 
+    const factores = [];
     for (let i = 0; i < n; i++) {
       if (i === k) continue;
       const factor = matriz[i][k];
       if (Math.abs(factor) < tolerancia) continue;
+      factores.push({ fila: i, factor });
       for (let j = k; j <= n; j++) {
         matriz[i][j] -= factor * matriz[k][j];
       }
     }
 
-    pasos.push({ paso: `pivote ${k + 1}`, pivot: piv, error: null, solucion: [...matriz.map((fila) => [...fila])] });
+    pasos.push({
+      paso: `pivote ${k + 1}`,
+      pivot: piv,
+      pivoteIndex,
+      factores,
+      error: null,
+      solucion: [...matriz.map((fila) => [...fila])],
+    });
   }
 
   const x = matriz.map((fila) => fila[n]);

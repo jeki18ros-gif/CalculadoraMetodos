@@ -422,7 +422,7 @@ export default function Calculadora() {
     }
 
     if (metodoActivo === "gaussSeidel") {
-      exportarGaussSeidel(resultado, nombreFuncion, formulario.matrizA, formulario.vectorB, formulario.x0);
+      exportarGaussSeidel(resultado, nombreFuncion, formulario.matrizA, formulario.vectorB, formulario.x0, formulario.tolerancia);
       return;
     }
 
@@ -499,7 +499,7 @@ export default function Calculadora() {
         {metodoActivo === "heun" && <FormularioHeun formulario={formulario} actualizarCampo={actualizarCampo} />}
         {metodoActivo === "rk4" && <FormularioRK4 formulario={formulario} actualizarCampo={actualizarCampo} />}
 
-        {!["gaussEliminacion", "gaussJordan", "gaussSeidel", "lagrange", "diferenciasDivididas"].includes(metodoActivo) && (
+        {!["gaussEliminacion", "gaussJordan", "lagrange", "diferenciasDivididas"].includes(metodoActivo) && (
           <div>
             <label className="mb-2 block text-sm font-semibold">Tolerancia</label>
             <input

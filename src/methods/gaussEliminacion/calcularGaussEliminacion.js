@@ -1,4 +1,4 @@
-import { parseMatrixFromText, parseVectorFromText } from "../common";
+import { parseMatrixFromText, parseVectorFromText } from "../common.js";
 
 export function calcularGaussEliminacion({ matrizA, vectorB, tolerancia = 1e-10 }) {
   const A = parseMatrixFromText(matrizA, "matriz A");
@@ -36,14 +36,23 @@ export function calcularGaussEliminacion({ matrizA, vectorB, tolerancia = 1e-10 
       [matriz[k], matriz[pivoteIndex]] = [matriz[pivoteIndex], matriz[k]];
     }
 
+    const factores = [];
     for (let i = k + 1; i < n; i++) {
       const factor = matriz[i][k] / matriz[k][k];
+      factores.push({ fila: i, factor });
       for (let j = k; j <= n; j++) {
         matriz[i][j] -= factor * matriz[k][j];
       }
     }
 
-    pasos.push({ paso: `eliminación ${k + 1}`, pivot: matriz[k][k], error: null, solucion: [...matriz.map((fila) => [...fila])] });
+    pasos.push({
+      paso: `eliminación ${k + 1}`,
+      pivot: matriz[k][k],
+      pivoteIndex,
+      factores,
+      error: null,
+      solucion: [...matriz.map((fila) => [...fila])],
+    });
   }
 
   const x = new Array(n).fill(0);

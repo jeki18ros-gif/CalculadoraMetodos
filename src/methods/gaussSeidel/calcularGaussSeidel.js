@@ -1,4 +1,4 @@
-import { parseMatrixFromText, parseVectorFromText } from "../common";
+import { parseMatrixFromText, parseVectorFromText } from "../common.js";
 
 export function calcularGaussSeidel({ matrizA, vectorB, x0, tolerancia = 1e-6, maxIteraciones = 100 }) {
   const A = parseMatrixFromText(matrizA, "matriz A");
